@@ -11,6 +11,30 @@ use tokio::sync::Barrier;
 use tower::ServiceExt;
 use yuzuri::{Store, app};
 
+#[tokio::test]
+async fn documentation_is_available_as_markdown_without_external_files() {
+    let dir = TempDir::new().unwrap();
+    let api = server(&dir);
+    for path in ["/docs", "/docs/", "/docs/guide.md"] {
+        let response = api
+            .clone()
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response.headers()["content-type"],
+            "text/markdown; charset=utf-8"
+        );
+        let body = response.into_body().collect().await.unwrap().to_bytes();
+        assert_eq!(body.as_ref(), include_str!("../README.md").as_bytes());
+        let text = std::str::from_utf8(&body).unwrap();
+        assert!(text.contains("/resources/shared-browser/leases"));
+        assert!(text.contains("stop initiating operations"));
+        assert!(text.contains("lease_inactive"));
+    }
+}
+
 async fn request(app: Router, method: &str, path: &str, body: Value) -> (StatusCode, Value) {
     let req = Request::builder()
         .method(method)
