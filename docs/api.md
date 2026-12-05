@@ -16,10 +16,35 @@ For the project overview, installation, and development information, see the
 
 A resource has at most one active lease in Yuzuri's registry. This is a
 cooperative agreement: Yuzuri does not monitor, stop, or physically prevent
-resource use. If renewal fails or its result is uncertain, do not start new
-operations beyond the last confirmed expiry. After expiry, acquire a new lease
-and inspect the actual resource before resuming. Expiry does not prove that a
-previous user or its external operations have stopped.
+resource use.
+
+## Choosing, renewing, and releasing a lease
+
+Treat `lease: null` as an observation, not permission to use the resource.
+Request a lease and wait for `201 Created` before starting work. If the request
+returns `409 Conflict`, do not use the resource.
+
+Choose a TTL with enough time for the planned work, normal response delays, and
+finishing any operation already started. For work that may take a long or
+uncertain time, choose a reasonable initial TTL and renew as often as needed;
+do not rely on one lease covering the whole task.
+
+Renew well before the confirmed expiry whenever the remaining time may be
+insufficient to finish the current work and release the resource. After a
+successful renewal, use the returned `expires_at_ms` as the new confirmed
+expiry. If renewal fails or its result is uncertain, do not start a new
+operation. Finish safely and release while the last confirmed expiry is still
+valid when possible. After expiry, stop using the resource; acquire a new
+lease and inspect the actual resource before resuming.
+
+When work finishes early, wait until any operation already started has
+completed and the resource is no longer being used, then release the lease
+promptly. Explicit release makes the resource available immediately instead of
+making another client wait for expiry.
+
+Expiry does not prove that a previous holder or its external operations have
+stopped. Clients must choose adequate time, renew before it is needed, and not
+continue resource use after their confirmed lease expires.
 
 The API has no authentication, authorization, or TLS. Anyone who can reach it
 can register resources, request leases, and read holder and purpose fields. A
