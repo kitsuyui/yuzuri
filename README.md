@@ -46,10 +46,26 @@ lease: keep it secret, including from HTTP access logs and shell history. The
 API deliberately excludes lease IDs from resource listings and conflict
 responses.
 
+## HTTP-accessible documentation
+
+The running server provides this guide as UTF-8 Markdown at `GET /docs`,
+`GET /docs/`, and `GET /docs/guide.md`. These endpoints return the same
+documentation and do not require browser rendering or an external network
+connection. For example:
+
+```sh
+curl -sS http://127.0.0.1:8080/docs/guide.md
+```
+
+The guide is embedded in the server at build time, so it matches the installed
+version. The examples below use the default server address; replace it with
+the address of the server you are using.
+
 ## HTTP API
 
-All request and response bodies are JSON, except successful release, which has
-an empty body. Expiration times are Unix epoch milliseconds from the server's
+Lease and resource requests and successful responses use JSON, except successful
+release, which has an empty body. Malformed requests may receive a plain-text
+error response. Expiration times are Unix epoch milliseconds from the server's
 clock. TTLs are integer seconds from 1 to 86400 inclusive. Resource IDs are
 1–128 ASCII letters, digits, `-`, `_`, or `.`. Holder and optional purpose are
 nonempty, at most 256 UTF-8 bytes, and cannot contain control characters.

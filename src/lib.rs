@@ -7,7 +7,7 @@ use std::{
 use axum::{
     Json, Router,
     extract::{Path as RoutePath, State},
-    http::StatusCode,
+    http::{StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
@@ -41,6 +41,9 @@ impl Store {
 
 pub fn app(store: Store) -> Router {
     Router::new()
+        .route("/docs", get(docs))
+        .route("/docs/", get(docs))
+        .route("/docs/guide.md", get(docs))
         .route("/resources", post(create_resource).get(list_resources))
         .route("/resources/{resource_id}", get(get_resource))
         .route("/resources/{resource_id}/leases", post(acquire))
@@ -53,6 +56,13 @@ pub fn app(store: Store) -> Router {
             post(renew),
         )
         .with_state(store)
+}
+
+async fn docs() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/markdown; charset=utf-8")],
+        include_str!("../README.md"),
+    )
 }
 
 #[derive(Serialize)]
