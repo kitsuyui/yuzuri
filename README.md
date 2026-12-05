@@ -48,10 +48,10 @@ responses.
 
 ## HTTP-accessible documentation
 
-The running server provides this guide as UTF-8 Markdown at `GET /docs`,
-`GET /docs/`, and `GET /docs/guide.md`. These endpoints return the same
-documentation and do not require browser rendering or an external network
-connection. For example:
+The running server provides the [HTTP API guide](docs/api.md) as UTF-8
+Markdown at `GET /docs`, `GET /docs/`, and `GET /docs/guide.md`. These
+endpoints return the same guide without requiring browser rendering or an
+external network connection. For example:
 
 ```sh
 curl -sS http://127.0.0.1:8080/docs/guide.md
@@ -63,71 +63,8 @@ the address of the server you are using.
 
 ## HTTP API
 
-Lease and resource requests and successful responses use JSON, except successful
-release, which has an empty body. Malformed requests may receive a plain-text
-error response. Expiration times are Unix epoch milliseconds from the server's
-clock. TTLs are integer seconds from 1 to 86400 inclusive. Resource IDs are
-1–128 ASCII letters, digits, `-`, `_`, or `.`. Holder and optional purpose are
-nonempty, at most 256 UTF-8 bytes, and cannot contain control characters.
-
-Register a resource:
-
-```sh
-curl -sS -X POST http://127.0.0.1:8080/resources \
-  -H 'Content-Type: application/json' \
-  -d '{"id":"shared-browser"}'
-```
-
-Acquire a lease:
-
-```sh
-curl -sS -X POST http://127.0.0.1:8080/resources/shared-browser/leases \
-  -H 'Content-Type: application/json' \
-  -d '{"holder":"operator-1","purpose":"maintenance","ttl_seconds":300}'
-```
-
-A successful request returns `201 Created` and, for example:
-
-```json
-{"lease_id":"550e8400-e29b-41d4-a716-446655440000","expires_at_ms":1796451000000}
-```
-
-Save the returned lease ID securely. If the resource is already leased, the
-response is `409 Conflict` with the current `holder`, `purpose` (possibly
-`null`), and `expires_at_ms`. No lease is granted to the requester.
-
-Renew with the returned ID:
-
-```sh
-curl -sS -X POST "http://127.0.0.1:8080/resources/shared-browser/leases/$LEASE_ID/renew" \
-  -H 'Content-Type: application/json' -d '{"ttl_seconds":300}'
-```
-
-A successful renewal returns `200 OK` with `lease_id` and the new
-`expires_at_ms`. Release as soon as the resource is no longer needed:
-
-```sh
-curl -sS -X DELETE "http://127.0.0.1:8080/resources/shared-browser/leases/$LEASE_ID"
-```
-
-A successful release returns `204 No Content`. A stale, expired, or incorrect
-lease ID returns `409 Conflict` with `{"error":"lease_inactive"}` for both
-renewal and release. A client must not treat a failed or uncertain renewal as
-permission to keep operating beyond its last confirmed expiry.
-
-Inspect one resource or list all resources:
-
-```sh
-curl -sS http://127.0.0.1:8080/resources/shared-browser
-curl -sS http://127.0.0.1:8080/resources
-```
-
-Each resource has an `id` and either a `lease` containing holder, purpose,
-and expiry or `null` when available. Unknown resources return `404`; duplicate
-registration returns `409`. Invalid input returns `400` (malformed JSON may
-return `400` or `422`). Storage or clock failures return `503` and do not grant
-a lease. Failed or interrupted responses can leave the outcome unknown; inspect
-state and avoid assuming an operation succeeded or failed.
+See the [HTTP API guide](docs/api.md) for requests, responses, and lease
+semantics. The running server also serves this guide at `/docs`.
 
 ## Development
 

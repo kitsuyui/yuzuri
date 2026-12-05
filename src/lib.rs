@@ -61,7 +61,7 @@ pub fn app(store: Store) -> Router {
 async fn docs() -> impl IntoResponse {
     (
         [(header::CONTENT_TYPE, "text/markdown; charset=utf-8")],
-        include_str!("../README.md"),
+        include_str!("../docs/api.md"),
     )
 }
 
