@@ -34,6 +34,9 @@ path to change these defaults. For example:
 YUZURI_BIND=127.0.0.1:9000 YUZURI_DB=./leases.sqlite cargo run --release
 ```
 
+For release, installation, backup, and upgrade guidance, see
+[Deployment](docs/deployment.md).
+
 Yuzuri has **no authentication, authorization, or TLS**. The default loopback
 binding is intended for a trusted local environment. Anyone who can reach the
 API can register resources, claim leases, and read holder and purpose fields.
