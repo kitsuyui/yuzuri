@@ -51,7 +51,7 @@ responses.
 The running server provides the [HTTP API guide](docs/api.md) as UTF-8
 Markdown at `GET /docs`, `GET /docs/`, and `GET /docs/guide.md`. These
 endpoints return the same guide without requiring browser rendering or an
-external network connection. For example:
+external network connection. `GET /` redirects to `/docs`. For example:
 
 ```sh
 curl -sS http://127.0.0.1:8080/docs/guide.md

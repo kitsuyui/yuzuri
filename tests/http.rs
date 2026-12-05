@@ -12,6 +12,25 @@ use tower::ServiceExt;
 use yuzuri::{Store, app};
 
 #[tokio::test]
+async fn root_redirects_to_documentation() {
+    let dir = TempDir::new().unwrap();
+    let api = server(&dir);
+    let response = api
+        .clone()
+        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::TEMPORARY_REDIRECT);
+    assert_eq!(response.headers()["location"], "/docs");
+
+    let response = api
+        .oneshot(Request::builder().uri("/docs").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+}
+
+#[tokio::test]
 async fn documentation_is_available_as_markdown_without_external_files() {
     let dir = TempDir::new().unwrap();
     let api = server(&dir);
