@@ -1,0 +1,20 @@
+[package]
+name = "yuzuri"
+version = "0.1.0"
+edition = "2024"
+description = "A cooperative lease registry for shared resources"
+license = "MIT"
+repository = "https://github.com/kitsuyui/yuzuri"
+
+[dependencies]
+axum = "0.8.9"
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+uuid = { version = "1.26.1", features = ["v4"] }
+
+[dev-dependencies]
+http-body-util = "0.1.3"
+tempfile = "3.27.0"
+tower = { version = "0.5.3", features = ["util"] }
