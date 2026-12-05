@@ -32,8 +32,11 @@ async fn documentation_is_available_as_markdown_without_external_files() {
         assert!(text.contains("https://github.com/kitsuyui/yuzuri#readme"));
         assert!(!text.contains("## Development\n"));
         assert!(text.contains("/resources/shared-resource/leases"));
-        assert!(text.contains("do not start new"));
+        assert!(text.contains("do not start a new\noperation"));
         assert!(text.contains("lease_inactive"));
+        assert!(text.contains("Treat `lease: null` as an observation"));
+        assert!(text.contains("Renew well before the confirmed expiry"));
+        assert!(text.contains("Explicit release makes the resource available immediately"));
     }
 }
 
