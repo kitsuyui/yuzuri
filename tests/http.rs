@@ -27,10 +27,12 @@ async fn documentation_is_available_as_markdown_without_external_files() {
             "text/markdown; charset=utf-8"
         );
         let body = response.into_body().collect().await.unwrap().to_bytes();
-        assert_eq!(body.as_ref(), include_str!("../README.md").as_bytes());
         let text = std::str::from_utf8(&body).unwrap();
-        assert!(text.contains("/resources/shared-browser/leases"));
-        assert!(text.contains("stop initiating operations"));
+        assert!(text.starts_with("# Yuzuri HTTP API\n"));
+        assert!(text.contains("https://github.com/kitsuyui/yuzuri#readme"));
+        assert!(!text.contains("## Development\n"));
+        assert!(text.contains("/resources/shared-resource/leases"));
+        assert!(text.contains("do not start new"));
         assert!(text.contains("lease_inactive"));
     }
 }
