@@ -8,7 +8,7 @@ use axum::{
     Json, Router,
     extract::{Path as RoutePath, State},
     http::{StatusCode, header},
-    response::{IntoResponse, Response},
+    response::{IntoResponse, Redirect, Response},
     routing::{get, post},
 };
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
@@ -41,6 +41,7 @@ impl Store {
 
 pub fn app(store: Store) -> Router {
     Router::new()
+        .route("/", get(|| async { Redirect::temporary("/docs") }))
         .route("/docs", get(docs))
         .route("/docs/", get(docs))
         .route("/docs/guide.md", get(docs))
